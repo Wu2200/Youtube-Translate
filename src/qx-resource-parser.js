@@ -259,6 +259,7 @@ $parser.uiToHash = function (values) {
     };
 
     var resolved = {};
+    var explicit = {};
     var parsed = content;
     var hasTemplatePlaceholders = /\{\{\{[^}]*\}\}\}/.test(content);
     var errorMessage = "";
@@ -284,6 +285,9 @@ $parser.uiToHash = function (values) {
             } else {
                 text = (item.key in given) ? given[item.key] : item.value;
                 resolved[name] = text;
+            }
+            if (item.key in given) {
+                explicit[name] = text;
             }
 
             if (/[\r\n\u0085\u2028\u2029]/.test(text)) {
@@ -336,8 +340,8 @@ $parser.uiToHash = function (values) {
     if (resolvedKeys.length !== 0) {
         var aiEnabled = resolved.ai_enabled !== "false";
         var hashParts = [];
-        resolvedKeys.forEach(function (name) {
-            var value = resolved[name];
+        Object.keys(explicit).forEach(function (name) {
+            var value = explicit[name];
             if (value === "" || value === undefined || value === null) {
                 return;
             }
