@@ -7,7 +7,7 @@
   "type": "commonjs",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "check": "node --check src/yt-ai-core.js && node --check src/yt-ai-loon.js",
+    "check": "node --check src/yt-ai-core.js && node --check src/yt-ai-loon.js && node --check src/qx-resource-parser.js",
     "test": "node --test test/*.test.js",
     "verify": "npm run build && npm run check && npm test"
   },
