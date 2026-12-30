@@ -125,6 +125,20 @@ test("QX parser main flow injects script hash params, disables rules with -url, 
     assert.match(line, /api_key=sk-123/);
     assert.match(line, /ShowOnly=false/);
     assert.match(line, /max_wait_ms=6500/);
+    assert.doesNotMatch(line, /concurrency=/);
+  }
+
+  const unchanged = runParser(parserSource, {
+    link: "https://example.com/qx.conf",
+    content: qxConf,
+    tag: "YT",
+    info: "",
+    type: "rewrite",
+    user_agent: ""
+  }).result;
+  assert.equal(unchanged.error, undefined);
+  for (const line of unchanged.content.split(/\r?\n/).filter((l) => l.includes("dualsubs-ai.bundle.js"))) {
+    assert.doesNotMatch(line, /dualsubs-ai\.bundle\.js#/);
   }
 
   const disabled = runParser(parserSource, {
