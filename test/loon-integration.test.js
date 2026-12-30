@@ -109,6 +109,7 @@ async function runQX(overrides) {
     }
   };
   if (overrides.argument !== undefined) sandbox.$argument = overrides.argument;
+  if (overrides.environment !== undefined) sandbox.$environment = overrides.environment;
   if (overrides.response === undefined) delete sandbox.$response;
   vm.runInNewContext(bundle, sandbox, { filename: "dualsubs-ai.bundle.js" });
   await Promise.race([
@@ -271,6 +272,38 @@ test("Quantumult X works without global URL using $prefs overrides, $task.fetch,
   assert.equal(quickReq.headers.Authorization, "Bearer quick-key");
   assert.equal(JSON.parse(quickReq.body).model, "deepseek-chat");
   assert.equal(JSON.parse(quickResp.doneValue.body).events[0].segs[0].utf8, "快捷你好", "默认只显示译文，不显示双语");
+
+  let hashReq;
+  const hashResp = await runQX({
+    store: new Map(),
+    environment: {
+      sourcePath: "https://raw.githubusercontent.com/Wu2200/Youtube-Translate/main/dist/dualsubs-ai.bundle.js#base_url=https%3A%2F%2Fhash.example.com%2Fv1&model=gpt-4.1-mini&api_key=hash-key&Position=%E5%8E%9F%E6%96%87%E5%9C%A8%E4%B8%8A&ShowOnly=false"
+    },
+    request: {
+      url: "https://www.youtube.com/api/timedtext?v=qx3&lang=en&fmt=json3",
+      method: "GET",
+      headers: {}
+    },
+    response: {
+      status: "HTTP/1.1 200 OK",
+      statusCode: 200,
+      headers: { "Content-Type": "application/json" },
+      body: sourceJson3()
+    },
+    fetch(req) {
+      hashReq = req;
+      return Promise.resolve({
+        statusCode: 200,
+        body: JSON.stringify({
+          choices: [{ message: { content: "0|面板你好\n1|面板世界" } }]
+        })
+      });
+    }
+  });
+  assert.equal(hashReq.url, "https://hash.example.com/v1/chat/completions");
+  assert.equal(hashReq.headers.Authorization, "Bearer hash-key");
+  assert.equal(JSON.parse(hashReq.body).model, "gpt-4.1-mini");
+  assert.equal(JSON.parse(hashResp.doneValue.body).events[0].segs[0].utf8, "Hello\n面板你好");
 });
 
 test("Quantumult X background ping finishes remaining rows via $prefs and $notify", async () => {
