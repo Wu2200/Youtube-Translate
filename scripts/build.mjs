@@ -21,6 +21,7 @@ if (remoteScriptUrl && !/^https:\/\//i.test(remoteScriptUrl)) {
 const pkg = JSON.parse(await readFile(resolve(projectRoot, "package.json"), "utf8"));
 const core = await readFile(resolve(projectRoot, "src/yt-ai-core.js"), "utf8");
 const loon = await readFile(resolve(projectRoot, "src/yt-ai-loon.js"), "utf8");
+const qxParser = await readFile(resolve(projectRoot, "src/qx-resource-parser.js"), "utf8");
 const pluginTemplate = await readFile(
   resolve(projectRoot, "template/YouTube.AI.Translate.plugin"),
   "utf8"
@@ -52,9 +53,32 @@ const remotePlugin = pluginTemplate
 await writeFile(resolve(distDir, "DualSubs.AI.YouTube.remote.plugin"), remotePlugin);
 await writeFile(resolve(distDir, "YouTube.AI.Translate.remote.plugin"), remotePlugin);
 
+const qxParserUrl = remoteScriptUrl.replace(/[^/]+$/, "YouTube.AI.Translate.qx-parser.js");
+await writeFile(resolve(distDir, "YouTube.AI.Translate.qx-parser.js"), `${qxParser.trim()}\n`);
+
 const qxRewrite = [
-  `#!name=YouTube AI 双语字幕 (Quantumult X) v${pkg.version}`,
-  "#!desc=拦截 YouTube 字幕并使用 AI 翻译为双语字幕。请在「持久化数据」中添加 yt_ai_config（1 条 Key 配置全部参数）或 yt_ai_url / yt_ai_model / yt_ai_key。",
+  `#!name=YouTube AI 字幕翻译 (Quantumult X) v${pkg.version}`,
+  "#!desc=拦截 YouTube 字幕并使用 AI 翻译。配合解析器可在圈X 1.10.0(build 991)+ 图形化面板配置参数，也兼容「持久化数据」中的 yt_ai_config / yt_ai_url / yt_ai_model / yt_ai_key。",
+  "#!author=Wu2200",
+  "#!homepage=https://github.com/Wu2200/Youtube-Translate",
+  "#!arg switch ai_enabled = true",
+  "#!arg text base_url = ",
+  "#!arg text model = gemini-3.5-flash-lite",
+  "#!arg text api_key = ",
+  "#!arg select target_language = 简体中文 | 繁體中文 | 日本語 | 한국어 | English",
+  "#!arg select secondary_language = 简体中文 | English | 繁體中文 | 日本語 | 한국어",
+  "#!arg select Position = 译文在上 | 原文在上",
+  "#!arg switch ShowOnly = true",
+  "#!arg switch background_translate = true",
+  "#!arg switch sentence_split = true",
+  "#!arg switch strict_order = true",
+  "#!arg text max_wait_ms = 7000",
+  "#!arg text foreground_max_cues = 500",
+  "#!arg text max_batch_items = 30",
+  "#!arg text max_batch_chars = 3500",
+  "#!arg text concurrency = 5",
+  "#!arg text custom_prompt = ",
+  "#!arg select LogLevel = OFF | INFO | DEBUG | WARN | ERROR",
   "",
   `^https?:\\/\\/(www|m)\\.youtube\\.com\\/api\\/timedtext(\\?.+)?$ url script-request-header ${remoteScriptUrl}`,
   `^https?:\\/\\/(www|m)\\.youtube\\.com\\/api\\/timedtext(\\?.+)?$ url script-response-body ${remoteScriptUrl}`,
@@ -80,6 +104,8 @@ await writeFile(
       localPlugin: "DualSubs.AI.YouTube.local.plugin",
       remotePlugin: "DualSubs.AI.YouTube.remote.plugin",
       qxRewrite: "YouTube.AI.Translate.qx.conf",
+      qxParser: "YouTube.AI.Translate.qx-parser.js",
+      qxParserUrl,
       scriptUrl: remoteScriptUrl,
       compatibility: {
         bundle: "yt-ai.bundle.js",
