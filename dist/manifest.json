@@ -10,8 +10,6 @@
   "localPlugin": "DualSubs.AI.YouTube.local.plugin",
   "remotePlugin": "DualSubs.AI.YouTube.remote.plugin",
   "qxRewrite": "YouTube.AI.Translate.qx.conf",
-  "qxParser": "YouTube.AI.Translate.qx-parser.js",
-  "qxParserUrl": "https://raw.githubusercontent.com/Wu2200/Youtube-Translate/main/dist/YouTube.AI.Translate.qx-parser.js",
   "scriptUrl": "https://raw.githubusercontent.com/Wu2200/Youtube-Translate/main/dist/dualsubs-ai.bundle.js",
   "compatibility": {
     "bundle": "yt-ai.bundle.js",
