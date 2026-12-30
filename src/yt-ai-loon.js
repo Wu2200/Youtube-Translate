@@ -120,8 +120,28 @@
     return fallback;
   }
 
-  const mergedConfig = Core.mergeConfigSources(
+  function readEnvironmentConfig() {
+    try {
+      if (typeof $environment === "undefined" || !$environment) return {};
+      const sourcePath = typeof $environment.sourcePath === "string" ? $environment.sourcePath : "";
+      const hashIndex = sourcePath.indexOf("#");
+      if (hashIndex >= 0) {
+        return Core.parseConfigText(sourcePath.slice(hashIndex + 1));
+      }
+      if ($environment.variables && typeof $environment.variables === "object") {
+        return Core.parseConfigText($environment.variables);
+      }
+    } catch (_) {
+    }
+    return {};
+  }
+
+  const baseMerged = Core.mergeConfigSources(
     typeof $argument === "undefined" ? {} : $argument,
+    readEnvironmentConfig()
+  );
+  const mergedConfig = Core.mergeConfigSources(
+    baseMerged.raw,
     storeRead(CONFIG_OVERRIDE_KEY),
     {
       base_url: storeRead(QUICK_URL_KEY),
@@ -928,7 +948,7 @@
       const provider = config.provider === "OpenAI-Compatible" ? "AI" : config.provider;
       notifyFallback(
         isQX
-          ? `已选择模型 ${config.model}，但还没填写 ${provider} API Key。请在圈X「持久化数据」中添加 yt_ai_config 或 yt_ai_key。`
+          ? `已选择模型 ${config.model}，但还没填写 ${provider} API Key。请在圈X重写参数面板或「持久化数据」中添加配置。`
           : `已选择模型 ${config.model}，但还没填写 ${provider} API Key，本次只显示原文字幕。`,
         "缺少 API Key",
         { key: "missing-key" }
