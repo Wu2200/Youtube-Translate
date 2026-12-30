@@ -21,7 +21,6 @@ if (remoteScriptUrl && !/^https:\/\//i.test(remoteScriptUrl)) {
 const pkg = JSON.parse(await readFile(resolve(projectRoot, "package.json"), "utf8"));
 const core = await readFile(resolve(projectRoot, "src/yt-ai-core.js"), "utf8");
 const loon = await readFile(resolve(projectRoot, "src/yt-ai-loon.js"), "utf8");
-const qxParser = await readFile(resolve(projectRoot, "src/qx-resource-parser.js"), "utf8");
 const pluginTemplate = await readFile(
   resolve(projectRoot, "template/YouTube.AI.Translate.plugin"),
   "utf8"
@@ -52,9 +51,6 @@ const remotePlugin = pluginTemplate
   .replace(/^#!version\s*=.*$/m, `#!version = ${pkg.version}`);
 await writeFile(resolve(distDir, "DualSubs.AI.YouTube.remote.plugin"), remotePlugin);
 await writeFile(resolve(distDir, "YouTube.AI.Translate.remote.plugin"), remotePlugin);
-
-const qxParserUrl = remoteScriptUrl.replace(/[^/]+$/, "YouTube.AI.Translate.qx-parser.js");
-await writeFile(resolve(distDir, "YouTube.AI.Translate.qx-parser.js"), `${qxParser.trim()}\n`);
 
 const qxRewrite = [
   `#!name=YouTube AI 字幕翻译 (Quantumult X) v${pkg.version}`,
@@ -104,8 +100,6 @@ await writeFile(
       localPlugin: "DualSubs.AI.YouTube.local.plugin",
       remotePlugin: "DualSubs.AI.YouTube.remote.plugin",
       qxRewrite: "YouTube.AI.Translate.qx.conf",
-      qxParser: "YouTube.AI.Translate.qx-parser.js",
-      qxParserUrl,
       scriptUrl: remoteScriptUrl,
       compatibility: {
         bundle: "yt-ai.bundle.js",
