@@ -221,5 +221,9 @@ test("patched KOP-XIAO main flow handles #!arg injection, -url disable, validati
     user_agent: ""
   }).result;
   assert.equal(serverResult.error, undefined);
-  assert.match(serverResult.content, /shadowsocks=1\.2\.3\.4:443/);
+  const decodedServer = serverResult.content.includes("shadowsocks=")
+    ? serverResult.content
+    : Buffer.from(serverResult.content, "base64").toString("utf8");
+  assert.match(decodedServer, /shadowsocks=1\.2\.3\.4:443/);
+  assert.match(decodedServer, /🇺🇸/);
 });
