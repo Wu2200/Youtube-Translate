@@ -2,7 +2,7 @@
   "name": "loon-youtube-ai-translator",
   "version": "0.10.0",
   "bundle": "dualsubs-ai.bundle.js",
-  "sha256": "63e87582ab6edbf24dcbfd1585a1e0e17d2f394868c37607c16b6caa24a19f6e",
+  "sha256": "444230b8536fce9d93c75a78ede805fe06d3af05be57fd3c2def43a0a4089bc4",
   "upstream": {
     "youtube": "v1.5.11",
     "universalReference": "v1.7.5"
@@ -10,6 +10,8 @@
   "localPlugin": "DualSubs.AI.YouTube.local.plugin",
   "remotePlugin": "DualSubs.AI.YouTube.remote.plugin",
   "qxRewrite": "YouTube.AI.Translate.qx.conf",
+  "qxParser": "YouTube.AI.Translate.qx-parser.js",
+  "qxParserUrl": "https://raw.githubusercontent.com/Wu2200/Youtube-Translate/main/dist/YouTube.AI.Translate.qx-parser.js",
   "scriptUrl": "https://raw.githubusercontent.com/Wu2200/Youtube-Translate/main/dist/dualsubs-ai.bundle.js",
   "compatibility": {
     "bundle": "yt-ai.bundle.js",
