@@ -136,18 +136,20 @@
     return {};
   }
 
-  const baseMerged = Core.mergeConfigSources(
+  const prefsMerged = Core.mergeConfigSources(
     typeof $argument === "undefined" ? {} : $argument,
-    readEnvironmentConfig()
-  );
-  const mergedConfig = Core.mergeConfigSources(
-    baseMerged.raw,
     storeRead(CONFIG_OVERRIDE_KEY),
     {
       base_url: storeRead(QUICK_URL_KEY),
       model: storeRead(QUICK_MODEL_KEY),
       api_key: storeRead(QUICK_KEY_KEY)
     }
+  );
+  const envConfig = readEnvironmentConfig();
+  const mergedConfig = Core.mergeConfigSources(
+    prefsMerged.raw,
+    {},
+    envConfig
   );
   const config = Core.normalizeConfig(mergedConfig.raw);
   const scriptStartedAt = Date.now();
