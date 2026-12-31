@@ -59,7 +59,7 @@ test("published plugin artifacts use matching escaped URLs and custom OpenAI set
   assert.match(qxRewrite, /^#!arg select 只显示译文 = 开启 \| 关闭$/m);
   assert.match(qxRewrite, /^#!arg integer 前台超时 = 7000$/m);
   assert.match(qxRewrite, /^#!arg select 日志等级 = OFF \|/m);
-  assert.match(qxRewrite, /^\{\{\{启用AI翻译\}\}\}\^https\?:\\/\\/\\\(www\|m\\\)\\\.youtube\\\.com/m);
+  assert.match(qxRewrite, /^\{\{\{启用AI翻译\}\}\}\^https\?:\\\/\\\/\(www\|m\)\\\.youtube\\\.com/m);
   assert.match(qxRewrite, /^hostname = www\.youtube\.com, m\.youtube\.com, s\.youtube\.com$/m);
 
   const qxDeclaredArgs = new Map(
