@@ -169,8 +169,8 @@
     if (typeof value === "number") return value !== 0;
     if (typeof value !== "string") return fallback;
     const normalized = value.trim().toLowerCase();
-    if (["true", "1", "yes", "on"].includes(normalized)) return true;
-    if (["false", "0", "no", "off"].includes(normalized)) return false;
+    if (["true", "1", "yes", "on", "开启"].includes(normalized)) return true;
+    if (["false", "0", "no", "off", "关闭"].includes(normalized)) return false;
     return fallback;
   }
 
