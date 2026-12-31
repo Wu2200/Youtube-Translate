@@ -94,6 +94,14 @@ test("parses multi-line, JSON, and quick persistent config overrides with aliase
   assert.equal(inferred.provider, "OpenAI-Compatible");
   assert.equal(inferred.baseUrl, "https://smart.example/v1");
   assert.equal(inferred.apiKey, "sk-1");
+
+  const chineseSwitch = Core.normalizeConfig(
+    Core.parseConfigText("base_url={{{API地址}}}&ShowOnly=关闭&background_translate=开启&model=gpt-4o-mini")
+  );
+  assert.equal(chineseSwitch.model, "gpt-4o-mini");
+  assert.equal(chineseSwitch.provider, "OpenAI");
+  assert.equal(chineseSwitch.showOnly, false);
+  assert.equal(chineseSwitch.backgroundTranslate, true);
 });
 
 test("fallback URL parser supports query manipulation without global URL", () => {
