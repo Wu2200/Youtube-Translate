@@ -15,6 +15,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: verify-and-publish-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   verify-and-publish:
     runs-on: ubuntu-latest
@@ -36,5 +40,6 @@ jobs:
             echo "Generated release artifacts are already up to date."
           else
             git commit -m "Build Loon artifacts with 20-second timeout and balanced batches"
+            git pull --rebase origin main
             git push origin HEAD:main
           fi
