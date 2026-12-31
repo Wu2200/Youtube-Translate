@@ -190,7 +190,10 @@
     if (!obj || typeof obj !== "object" || Array.isArray(obj)) return cleaned;
     Object.keys(obj).forEach((key) => {
       const value = obj[key];
-      if (typeof value === "string" && /^\{[A-Za-z_][A-Za-z0-9_]*\}$/.test(value.trim())) {
+      if (
+        typeof value === "string" &&
+        /^(?:\{[A-Za-z_][A-Za-z0-9_]*\}|\{\{\{[^{}\r\n]+\}\}\})$/.test(value.trim())
+      ) {
         return;
       }
       cleaned[key] = value;
