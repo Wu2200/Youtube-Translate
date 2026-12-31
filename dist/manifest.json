@@ -2,7 +2,7 @@
   "name": "loon-youtube-ai-translator",
   "version": "0.10.0",
   "bundle": "dualsubs-ai.bundle.js",
-  "sha256": "444230b8536fce9d93c75a78ede805fe06d3af05be57fd3c2def43a0a4089bc4",
+  "sha256": "f313051379b16dbf2ca1b49f497c91819625b04a0924aac60954de31c3f01331",
   "upstream": {
     "youtube": "v1.5.11",
     "universalReference": "v1.7.5"

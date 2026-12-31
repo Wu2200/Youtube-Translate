@@ -173,8 +173,8 @@
     if (typeof value === "number") return value !== 0;
     if (typeof value !== "string") return fallback;
     const normalized = value.trim().toLowerCase();
-    if (["true", "1", "yes", "on"].includes(normalized)) return true;
-    if (["false", "0", "no", "off"].includes(normalized)) return false;
+    if (["true", "1", "yes", "on", "开启"].includes(normalized)) return true;
+    if (["false", "0", "no", "off", "关闭"].includes(normalized)) return false;
     return fallback;
   }
 
@@ -194,7 +194,10 @@
     if (!obj || typeof obj !== "object" || Array.isArray(obj)) return cleaned;
     Object.keys(obj).forEach((key) => {
       const value = obj[key];
-      if (typeof value === "string" && /^\{[A-Za-z_][A-Za-z0-9_]*\}$/.test(value.trim())) {
+      if (
+        typeof value === "string" &&
+        /^(?:\{[A-Za-z_][A-Za-z0-9_]*\}|\{\{\{[^{}\r\n]+\}\}\})$/.test(value.trim())
+      ) {
         return;
       }
       cleaned[key] = value;
