@@ -52,12 +52,32 @@ test("published plugin artifacts use matching escaped URLs and custom OpenAI set
   assert.ok(localPlugin.includes("script-path=dualsubs-ai.bundle.js,"));
   assert.doesNotMatch(remotePlugin, /\{\{SCRIPT_URL\}\}/);
 
-  assert.ok(qxRewrite.includes(`url script-request-header ${manifest.scriptUrl}`));
-  assert.ok(qxRewrite.includes(`url script-response-body ${manifest.scriptUrl}`));
-  assert.match(qxRewrite, /^#!arg switch ai_enabled = true$/m);
-  assert.match(qxRewrite, /^#!arg switch ShowOnly = true$/m);
-  assert.match(qxRewrite, /^#!arg select LogLevel = OFF \|/m);
+  assert.ok(qxRewrite.includes(`url script-request-header ${manifest.scriptUrl}#`));
+  assert.ok(qxRewrite.includes(`url script-response-body ${manifest.scriptUrl}#`));
+  assert.match(qxRewrite, /^#!arg switch 启用AI翻译 = true$/m);
+  assert.match(qxRewrite, /^#!arg url API地址 = $/m);
+  assert.match(qxRewrite, /^#!arg select 只显示译文 = 开启 \| 关闭$/m);
+  assert.match(qxRewrite, /^#!arg integer 前台超时 = 7000$/m);
+  assert.match(qxRewrite, /^#!arg select 日志等级 = OFF \|/m);
+  assert.match(qxRewrite, /^\{\{\{启用AI翻译\}\}\}\^https\?:\\/\\/\\\(www\|m\\\)\\\.youtube\\\.com/m);
   assert.match(qxRewrite, /^hostname = www\.youtube\.com, m\.youtube\.com, s\.youtube\.com$/m);
+
+  const qxDeclaredArgs = new Map(
+    [...qxRewrite.matchAll(/^#!arg\s+(switch|text|select|number|integer|url)\s+([^\s=]+)\s*=/gm)].map(
+      (match) => [match[2], match[1]]
+    )
+  );
+  const qxRuleLines = qxRewrite.split(/\r?\n/).filter((line) => line.includes("script-"));
+  assert.equal(qxRuleLines.length, 3);
+  for (const line of qxRuleLines) {
+    for (const match of line.matchAll(/\{\{\{([^{}\r\n]+)\}\}\}/g)) {
+      const argName = match[1];
+      assert.equal(qxDeclaredArgs.has(argName), true, `missing QX #!arg ${argName}`);
+      if (qxDeclaredArgs.get(argName) === "switch") {
+        assert.equal(match.index, 0, `switch ${argName} must only gate rule start`);
+      }
+    }
+  }
 
   const expectedPatterns = [
     "^https?:\\/\\/(www|m)\\.youtube\\.com\\/api\\/timedtext(\\?.+)?$",
